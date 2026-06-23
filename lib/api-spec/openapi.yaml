@@ -2,21 +2,37 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: NeuralRetail AI Sales Intelligence Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Executive KPI dashboard
+  - name: skus
+    description: SKU product catalog
+  - name: forecasts
+    description: Demand forecasting
+  - name: customers
+    description: Customer intelligence
+  - name: segments
+    description: Customer segmentation
+  - name: churn
+    description: Churn prediction
+  - name: inventory
+    description: Inventory health & optimization
+  - name: mlops
+    description: MLOps & model monitoring
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +40,950 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Executive Dashboard ─────────────────────────────────────────────────────
+
+  /dashboard/kpis:
+    get:
+      operationId: getDashboardKpis
+      tags: [dashboard]
+      summary: Get executive KPI summary
+      responses:
+        "200":
+          description: KPI summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardKpis"
+
+  /dashboard/revenue-trend:
+    get:
+      operationId: getRevenueTrend
+      tags: [dashboard]
+      summary: Get revenue trend data for the last 30 days
+      responses:
+        "200":
+          description: Revenue trend series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueTrendPoint"
+
+  /dashboard/alerts:
+    get:
+      operationId: getDashboardAlerts
+      tags: [dashboard]
+      summary: Get active system alerts and notifications
+      responses:
+        "200":
+          description: Active alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /dashboard/top-skus:
+    get:
+      operationId: getTopSkus
+      tags: [dashboard]
+      summary: Get top revenue-generating SKUs
+      responses:
+        "200":
+          description: Top SKUs by revenue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopSku"
+
+  # ── SKU Catalog ─────────────────────────────────────────────────────────────
+
+  /skus:
+    get:
+      operationId: listSkus
+      tags: [skus]
+      summary: List all SKUs
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: SKU list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sku"
+
+  /skus/{id}:
+    get:
+      operationId: getSku
+      tags: [skus]
+      summary: Get SKU detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: SKU detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sku"
+        "404":
+          description: Not found
+
+  # ── Demand Forecasting ──────────────────────────────────────────────────────
+
+  /forecasts:
+    get:
+      operationId: listForecasts
+      tags: [forecasts]
+      summary: List demand forecasts
+      parameters:
+        - name: skuId
+          in: query
+          schema: { type: integer }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: horizon
+          in: query
+          schema: { type: string, enum: [daily, weekly, monthly], default: daily }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 30 }
+      responses:
+        "200":
+          description: Forecast list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Forecast"
+
+  /forecasts/accuracy:
+    get:
+      operationId: getForecastAccuracy
+      tags: [forecasts]
+      summary: Get forecast accuracy leaderboard by SKU/category
+      responses:
+        "200":
+          description: Accuracy metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastAccuracy"
+
+  /forecasts/summary:
+    get:
+      operationId: getForecastSummary
+      tags: [forecasts]
+      summary: Aggregate forecast summary stats
+      responses:
+        "200":
+          description: Forecast summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForecastSummary"
+
+  /forecasts/simulator:
+    post:
+      operationId: runForecastSimulator
+      tags: [forecasts]
+      summary: What-if demand forecast simulator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulatorInput"
+      responses:
+        "200":
+          description: Simulator result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulatorResult"
+
+  # ── Customer Intelligence ───────────────────────────────────────────────────
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers with RFM and churn scores
+      parameters:
+        - name: segmentId
+          in: query
+          schema: { type: integer }
+        - name: churnRisk
+          in: query
+          schema: { type: string, enum: [low, medium, high, critical] }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get customer 360 detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Customer 360 view
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+        "404":
+          description: Not found
+
+  /customers/summary:
+    get:
+      operationId: getCustomerSummary
+      tags: [customers]
+      summary: Aggregate customer intelligence summary
+      responses:
+        "200":
+          description: Customer summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerSummary"
+
+  # ── Segments ────────────────────────────────────────────────────────────────
+
+  /segments:
+    get:
+      operationId: listSegments
+      tags: [segments]
+      summary: List customer segments with RFM profiles
+      responses:
+        "200":
+          description: Segment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Segment"
+
+  /segments/{id}:
+    get:
+      operationId: getSegment
+      tags: [segments]
+      summary: Get segment detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Segment detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Segment"
+        "404":
+          description: Not found
+
+  # ── Churn ───────────────────────────────────────────────────────────────────
+
+  /churn/scores:
+    get:
+      operationId: listChurnScores
+      tags: [churn]
+      summary: List churn risk scores by segment and decile
+      parameters:
+        - name: segmentId
+          in: query
+          schema: { type: integer }
+        - name: riskLevel
+          in: query
+          schema: { type: string, enum: [low, medium, high, critical] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Churn scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChurnScore"
+
+  /churn/heatmap:
+    get:
+      operationId: getChurnHeatmap
+      tags: [churn]
+      summary: Get churn risk heatmap data (segment x decile matrix)
+      responses:
+        "200":
+          description: Churn heatmap matrix
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChurnHeatmapCell"
+
+  /churn/retention-actions:
+    get:
+      operationId: listRetentionActions
+      tags: [churn]
+      summary: Get retention recommendations by risk tier
+      responses:
+        "200":
+          description: Retention actions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RetentionAction"
+
+  /churn/model-metrics:
+    get:
+      operationId: getChurnModelMetrics
+      tags: [churn]
+      summary: Get churn model performance metrics
+      responses:
+        "200":
+          description: Model metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChurnModelMetrics"
+
+  # ── Inventory ───────────────────────────────────────────────────────────────
+
+  /inventory:
+    get:
+      operationId: listInventory
+      tags: [inventory]
+      summary: List inventory with ABC-XYZ classification and health scores
+      parameters:
+        - name: abcClass
+          in: query
+          schema: { type: string, enum: [A, B, C] }
+        - name: xyzClass
+          in: query
+          schema: { type: string, enum: [X, Y, Z] }
+        - name: riskLevel
+          in: query
+          schema: { type: string, enum: [ok, low_stock, critical, overstock, dead_stock] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: Inventory list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+
+  /inventory/scorecard:
+    get:
+      operationId: getInventoryScorecard
+      tags: [inventory]
+      summary: Get inventory health scorecard summary
+      responses:
+        "200":
+          description: Scorecard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryScorecard"
+
+  /inventory/reorder-alerts:
+    get:
+      operationId: listReorderAlerts
+      tags: [inventory]
+      summary: Get SKUs below safety stock threshold
+      responses:
+        "200":
+          description: Reorder alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReorderAlert"
+
+  /inventory/eoq-calculator:
+    post:
+      operationId: calculateEoq
+      tags: [inventory]
+      summary: Calculate EOQ and safety stock for a SKU
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EoqInput"
+      responses:
+        "200":
+          description: EOQ result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EoqResult"
+
+  # ── MLOps Monitor ───────────────────────────────────────────────────────────
+
+  /mlops/models:
+    get:
+      operationId: listModels
+      tags: [mlops]
+      summary: List registered ML models with status
+      responses:
+        "200":
+          description: Model registry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelRecord"
+
+  /mlops/drift:
+    get:
+      operationId: listDriftReports
+      tags: [mlops]
+      summary: Get drift monitoring reports
+      responses:
+        "200":
+          description: Drift reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DriftReport"
+
+  /mlops/pipeline-runs:
+    get:
+      operationId: listPipelineRuns
+      tags: [mlops]
+      summary: Get recent Airflow DAG / pipeline run history
+      responses:
+        "200":
+          description: Pipeline runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PipelineRun"
+
+  /mlops/summary:
+    get:
+      operationId: getMlopsSummary
+      tags: [mlops]
+      summary: Get MLOps platform summary stats
+      responses:
+        "200":
+          description: MLOps summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MlopsSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    # ── Dashboard ──────────────────────────────────────────────────────────────
+
+    DashboardKpis:
+      type: object
+      required: [totalRevenue, revenueChange, activeSkus, avgMape, churnRate, churnRateChange, stockoutRate, stockoutRateChange, customerCount, processingThroughput, modelAuc, forecastHorizon]
+      properties:
+        totalRevenue: { type: number }
+        revenueChange: { type: number }
+        activeSkus: { type: integer }
+        avgMape: { type: number }
+        churnRate: { type: number }
+        churnRateChange: { type: number }
+        stockoutRate: { type: number }
+        stockoutRateChange: { type: number }
+        customerCount: { type: integer }
+        processingThroughput: { type: number }
+        modelAuc: { type: number }
+        forecastHorizon: { type: integer }
+
+    RevenueTrendPoint:
+      type: object
+      required: [date, revenue, forecast, gmv]
+      properties:
+        date: { type: string }
+        revenue: { type: number }
+        forecast: { type: number }
+        gmv: { type: number }
+
+    Alert:
+      type: object
+      required: [id, type, severity, message, createdAt]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        severity: { type: string, enum: [info, warning, critical] }
+        message: { type: string }
+        skuId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+        resolved: { type: boolean }
+
+    TopSku:
+      type: object
+      required: [skuId, name, category, revenue, units, trend]
+      properties:
+        skuId: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        revenue: { type: number }
+        units: { type: integer }
+        trend: { type: number }
+        abcClass: { type: string }
+
+    # ── SKU ────────────────────────────────────────────────────────────────────
+
+    Sku:
+      type: object
+      required: [id, name, category, brand, price, stockLevel, abcClass, xyzClass, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        brand: { type: string }
+        price: { type: number }
+        stockLevel: { type: integer }
+        safetyStock: { type: integer }
+        reorderPoint: { type: integer }
+        leadTimeDays: { type: integer }
+        abcClass: { type: string, enum: [A, B, C] }
+        xyzClass: { type: string, enum: [X, Y, Z] }
+        unitCost: { type: number }
+        monthlyDemand: { type: number }
+        createdAt: { type: string }
+
+    # ── Forecasting ────────────────────────────────────────────────────────────
+
+    Forecast:
+      type: object
+      required: [id, skuId, skuName, category, forecastDate, predictedDemand, actualDemand, lower90, upper90, horizon, mape, createdAt]
+      properties:
+        id: { type: integer }
+        skuId: { type: integer }
+        skuName: { type: string }
+        category: { type: string }
+        forecastDate: { type: string }
+        predictedDemand: { type: number }
+        actualDemand: { type: ["number", "null"] }
+        lower90: { type: number }
+        upper90: { type: number }
+        horizon: { type: string, enum: [daily, weekly, monthly] }
+        mape: { type: ["number", "null"] }
+        promotionFlag: { type: boolean }
+        weatherImpact: { type: ["number", "null"] }
+        createdAt: { type: string }
+
+    ForecastAccuracy:
+      type: object
+      required: [skuId, skuName, category, mape, rmse, bias, coverageRate, rank]
+      properties:
+        skuId: { type: integer }
+        skuName: { type: string }
+        category: { type: string }
+        mape: { type: number }
+        rmse: { type: number }
+        bias: { type: number }
+        coverageRate: { type: number }
+        rank: { type: integer }
+
+    ForecastSummary:
+      type: object
+      required: [avgMape, totalSkus, skusBelow10pct, skusAbove20pct, weeklyRetrainStatus, lastTrainedAt]
+      properties:
+        avgMape: { type: number }
+        totalSkus: { type: integer }
+        skusBelow10pct: { type: integer }
+        skusAbove20pct: { type: integer }
+        weeklyRetrainStatus: { type: string }
+        lastTrainedAt: { type: string }
+
+    SimulatorInput:
+      type: object
+      required: [skuId, forecastDays]
+      properties:
+        skuId: { type: integer }
+        forecastDays: { type: integer }
+        promotionFlag: { type: boolean }
+        priceChange: { type: ["number", "null"] }
+        weatherFactor: { type: ["number", "null"] }
+
+    SimulatorResult:
+      type: object
+      required: [skuId, baselineDemand, adjustedDemand, revenueImpact, confidenceInterval]
+      properties:
+        skuId: { type: integer }
+        baselineDemand: { type: number }
+        adjustedDemand: { type: number }
+        revenueImpact: { type: number }
+        confidenceInterval: { type: number }
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/SimulatorBreakdownPoint"
+
+    SimulatorBreakdownPoint:
+      type: object
+      required: [date, demand, lower, upper]
+      properties:
+        date: { type: string }
+        demand: { type: number }
+        lower: { type: number }
+        upper: { type: number }
+
+    # ── Customer ───────────────────────────────────────────────────────────────
+
+    Customer:
+      type: object
+      required: [id, name, email, segmentId, segmentName, rfmScore, recency, frequency, monetary, churnRisk, churnProbability, clv, lastPurchaseDate, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        segmentId: { type: integer }
+        segmentName: { type: string }
+        rfmScore: { type: number }
+        recency: { type: integer }
+        frequency: { type: integer }
+        monetary: { type: number }
+        churnRisk: { type: string, enum: [low, medium, high, critical] }
+        churnProbability: { type: number }
+        clv: { type: number }
+        lastPurchaseDate: { type: string }
+        createdAt: { type: string }
+
+    CustomerDetail:
+      type: object
+      required: [id, name, email, segmentId, segmentName, rfmScore, recency, frequency, monetary, churnRisk, churnProbability, clv, lastPurchaseDate, createdAt, purchaseHistory, shapFeatures, retentionRecommendation]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        segmentId: { type: integer }
+        segmentName: { type: string }
+        rfmScore: { type: number }
+        recency: { type: integer }
+        frequency: { type: integer }
+        monetary: { type: number }
+        churnRisk: { type: string, enum: [low, medium, high, critical] }
+        churnProbability: { type: number }
+        clv: { type: number }
+        lastPurchaseDate: { type: string }
+        createdAt: { type: string }
+        purchaseHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/PurchaseHistoryPoint"
+        shapFeatures:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShapFeature"
+        retentionRecommendation: { type: string }
+
+    PurchaseHistoryPoint:
+      type: object
+      required: [date, amount, category]
+      properties:
+        date: { type: string }
+        amount: { type: number }
+        category: { type: string }
+
+    ShapFeature:
+      type: object
+      required: [feature, value, shapValue, direction]
+      properties:
+        feature: { type: string }
+        value: { type: number }
+        shapValue: { type: number }
+        direction: { type: string, enum: [positive, negative] }
+
+    CustomerSummary:
+      type: object
+      required: [totalCustomers, highRiskCount, criticalRiskCount, avgChurnProbability, avgClv, avgRfmScore, retentionRate]
+      properties:
+        totalCustomers: { type: integer }
+        highRiskCount: { type: integer }
+        criticalRiskCount: { type: integer }
+        avgChurnProbability: { type: number }
+        avgClv: { type: number }
+        avgRfmScore: { type: number }
+        retentionRate: { type: number }
+
+    # ── Segments ───────────────────────────────────────────────────────────────
+
+    Segment:
+      type: object
+      required: [id, name, persona, customerCount, avgRfmScore, avgMonetary, avgRecency, avgFrequency, churnRate, revenueShare, silhouetteScore, color]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        persona: { type: string }
+        customerCount: { type: integer }
+        avgRfmScore: { type: number }
+        avgMonetary: { type: number }
+        avgRecency: { type: number }
+        avgFrequency: { type: number }
+        churnRate: { type: number }
+        revenueShare: { type: number }
+        silhouetteScore: { type: number }
+        color: { type: string }
+        topCategories:
+          type: array
+          items: { type: string }
+
+    # ── Churn ──────────────────────────────────────────────────────────────────
+
+    ChurnScore:
+      type: object
+      required: [customerId, customerName, segmentId, segmentName, churnProbability, riskLevel, riskDecile, predictedAt]
+      properties:
+        customerId: { type: integer }
+        customerName: { type: string }
+        segmentId: { type: integer }
+        segmentName: { type: string }
+        churnProbability: { type: number }
+        riskLevel: { type: string, enum: [low, medium, high, critical] }
+        riskDecile: { type: integer }
+        predictedAt: { type: string }
+
+    ChurnHeatmapCell:
+      type: object
+      required: [segmentId, segmentName, decile, count, avgProbability]
+      properties:
+        segmentId: { type: integer }
+        segmentName: { type: string }
+        decile: { type: integer }
+        count: { type: integer }
+        avgProbability: { type: number }
+
+    RetentionAction:
+      type: object
+      required: [id, riskLevel, title, description, estimatedLift, channel, priority]
+      properties:
+        id: { type: integer }
+        riskLevel: { type: string, enum: [medium, high, critical] }
+        title: { type: string }
+        description: { type: string }
+        estimatedLift: { type: number }
+        channel: { type: string }
+        priority: { type: integer }
+
+    ChurnModelMetrics:
+      type: object
+      required: [aucRoc, precisionAt20, f1Score, accuracy, trainedAt, modelVersion, driftPsi, status]
+      properties:
+        aucRoc: { type: number }
+        precisionAt20: { type: number }
+        f1Score: { type: number }
+        accuracy: { type: number }
+        trainedAt: { type: string }
+        modelVersion: { type: string }
+        driftPsi: { type: number }
+        status: { type: string, enum: [champion, challenger, retired] }
+
+    # ── Inventory ──────────────────────────────────────────────────────────────
+
+    InventoryItem:
+      type: object
+      required: [id, skuId, skuName, category, currentStock, safetyStock, reorderPoint, eoqQuantity, abcClass, xyzClass, riskLevel, holdingCost, leadTimeDays, supplierName, updatedAt]
+      properties:
+        id: { type: integer }
+        skuId: { type: integer }
+        skuName: { type: string }
+        category: { type: string }
+        currentStock: { type: integer }
+        safetyStock: { type: integer }
+        reorderPoint: { type: integer }
+        eoqQuantity: { type: integer }
+        abcClass: { type: string, enum: [A, B, C] }
+        xyzClass: { type: string, enum: [X, Y, Z] }
+        riskLevel: { type: string, enum: [ok, low_stock, critical, overstock, dead_stock] }
+        holdingCost: { type: number }
+        leadTimeDays: { type: integer }
+        supplierName: { type: string }
+        daysOfStock: { type: ["number", "null"] }
+        updatedAt: { type: string }
+
+    InventoryScorecard:
+      type: object
+      required: [totalSkus, criticalCount, overstockCount, deadStockCount, lowStockCount, healthyCount, totalValue, overstockValue, stockoutRate, fillRate]
+      properties:
+        totalSkus: { type: integer }
+        criticalCount: { type: integer }
+        overstockCount: { type: integer }
+        deadStockCount: { type: integer }
+        lowStockCount: { type: integer }
+        healthyCount: { type: integer }
+        totalValue: { type: number }
+        overstockValue: { type: number }
+        stockoutRate: { type: number }
+        fillRate: { type: number }
+
+    ReorderAlert:
+      type: object
+      required: [id, skuId, skuName, category, currentStock, reorderPoint, eoqQuantity, urgency, supplierName, leadTimeDays, estimatedStockoutDate]
+      properties:
+        id: { type: integer }
+        skuId: { type: integer }
+        skuName: { type: string }
+        category: { type: string }
+        currentStock: { type: integer }
+        reorderPoint: { type: integer }
+        eoqQuantity: { type: integer }
+        urgency: { type: string, enum: [low, medium, high, critical] }
+        supplierName: { type: string }
+        leadTimeDays: { type: integer }
+        estimatedStockoutDate: { type: string }
+
+    EoqInput:
+      type: object
+      required: [annualDemand, orderingCost, holdingCostPerUnit]
+      properties:
+        annualDemand: { type: number }
+        orderingCost: { type: number }
+        holdingCostPerUnit: { type: number }
+        leadTimeDays: { type: integer }
+        demandStdDev: { type: ["number", "null"] }
+        serviceLevel: { type: ["number", "null"] }
+
+    EoqResult:
+      type: object
+      required: [eoqQuantity, safetyStock, reorderPoint, annualOrderingCost, annualHoldingCost, totalAnnualCost, ordersPerYear]
+      properties:
+        eoqQuantity: { type: number }
+        safetyStock: { type: number }
+        reorderPoint: { type: number }
+        annualOrderingCost: { type: number }
+        annualHoldingCost: { type: number }
+        totalAnnualCost: { type: number }
+        ordersPerYear: { type: number }
+
+    # ── MLOps ──────────────────────────────────────────────────────────────────
+
+    ModelRecord:
+      type: object
+      required: [id, name, type, version, status, primaryMetric, metricValue, metricThreshold, trainedAt, lastScoredAt, driftPsi, retrainRequired]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string, enum: [demand_forecasting, churn_classification, customer_segmentation, price_elasticity, inventory_eoq, revenue_forecasting] }
+        version: { type: string }
+        status: { type: string, enum: [champion, challenger, staging, retired] }
+        primaryMetric: { type: string }
+        metricValue: { type: number }
+        metricThreshold: { type: number }
+        trainedAt: { type: string }
+        lastScoredAt: { type: string }
+        driftPsi: { type: number }
+        retrainRequired: { type: boolean }
+
+    DriftReport:
+      type: object
+      required: [id, modelId, modelName, reportDate, psiScore, ksStatistic, jsDivergence, status, featuresMonitored, driftedFeatures]
+      properties:
+        id: { type: integer }
+        modelId: { type: integer }
+        modelName: { type: string }
+        reportDate: { type: string }
+        psiScore: { type: number }
+        ksStatistic: { type: number }
+        jsDivergence: { type: number }
+        status: { type: string, enum: [stable, warning, drift_detected] }
+        featuresMonitored: { type: integer }
+        driftedFeatures: { type: integer }
+
+    PipelineRun:
+      type: object
+      required: [id, dagId, dagName, runDate, status, durationSeconds, triggeredBy, recordsProcessed]
+      properties:
+        id: { type: integer }
+        dagId: { type: string }
+        dagName: { type: string }
+        runDate: { type: string }
+        status: { type: string, enum: [success, running, failed, skipped] }
+        durationSeconds: { type: integer }
+        triggeredBy: { type: string }
+        recordsProcessed: { type: ["integer", "null"] }
+        errorMessage: { type: ["string", "null"] }
+
+    MlopsSummary:
+      type: object
+      required: [totalModels, championsCount, retrainRequired, avgDriftPsi, pipelinesRunToday, successRate, lastBatchDuration, transactionsProcessed]
+      properties:
+        totalModels: { type: integer }
+        championsCount: { type: integer }
+        retrainRequired: { type: integer }
+        avgDriftPsi: { type: number }
+        pipelinesRunToday: { type: integer }
+        successRate: { type: number }
+        lastBatchDuration: { type: number }
+        transactionsProcessed: { type: integer }
