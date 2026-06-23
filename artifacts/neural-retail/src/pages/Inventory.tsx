@@ -26,75 +26,69 @@ export function Inventory() {
         holdingCostPerUnit: Number(eoqInputs.holding)
       }
     }, {
-      onSuccess: (res) => {
-        setEoqResult(res);
-      }
+      onSuccess: (res) => setEoqResult(res)
     });
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Inventory Health</h1>
-          <p className="text-muted-foreground mt-1">Capital efficiency and stockout prevention</p>
-        </div>
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">Inventory Health</h1>
+        <p className="text-muted-foreground mt-1 text-sm sm:text-base">Capital efficiency and stockout prevention</p>
       </div>
 
       {isLoadingScorecard || !scorecard ? (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 rounded-lg bg-card" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <Card className="bg-card border-card-border">
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Total Value</p>
-                  <p className="text-3xl font-bold mt-2">${(scorecard.totalValue / 1000000).toFixed(2)}M</p>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Value</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">${(scorecard.totalValue / 1000000).toFixed(2)}M</p>
                 </div>
-                <div className="p-3 rounded-md bg-secondary/10 text-secondary">
-                  <Layers className="w-5 h-5" />
+                <div className="p-2 sm:p-3 rounded-md bg-secondary/10 text-secondary shrink-0">
+                  <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-card-border">
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
+              <div className="w-full">
+                <p className="text-xs sm:text-sm font-medium text-muted-foreground flex justify-between">
+                  <span>Fill Rate</span>
+                  <span className="text-emerald-500">{(scorecard.fillRate * 100).toFixed(1)}%</span>
+                </p>
+                <Progress value={scorecard.fillRate * 100} className="h-2 mt-3 bg-muted" indicatorClassName="bg-emerald-500" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card border-card-border">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex justify-between items-start">
-                <div className="w-full">
-                  <p className="text-sm font-medium text-muted-foreground flex justify-between">
-                    <span>Fill Rate</span>
-                    <span className="text-emerald-500">{(scorecard.fillRate * 100).toFixed(1)}%</span>
-                  </p>
-                  <Progress value={scorecard.fillRate * 100} className="h-2 mt-3 bg-muted" indicatorClassName="bg-emerald-500" />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Critical Stock</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{scorecard.criticalCount}</p>
+                </div>
+                <div className="p-2 sm:p-3 rounded-md bg-destructive/10 text-destructive shrink-0">
+                  <PackageX className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-card-border">
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Critical Stock</p>
-                  <p className="text-3xl font-bold mt-2 text-destructive">{scorecard.criticalCount}</p>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Overstock Risk</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-accent">{scorecard.overstockCount}</p>
                 </div>
-                <div className="p-3 rounded-md bg-destructive/10 text-destructive">
-                  <PackageX className="w-5 h-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-card-border">
-            <CardContent className="p-6">
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Overstock Risk</p>
-                  <p className="text-3xl font-bold mt-2 text-accent">{scorecard.overstockCount}</p>
-                </div>
-                <div className="p-3 rounded-md bg-accent/10 text-accent">
-                  <TrendingDown className="w-5 h-5" />
+                <div className="p-2 sm:p-3 rounded-md bg-accent/10 text-accent shrink-0">
+                  <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
             </CardContent>
@@ -102,65 +96,65 @@ export function Inventory() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-6">
-        <Card className="col-span-2 bg-card border-card-border">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+        <Card className="xl:col-span-2 bg-card border-card-border">
           <CardHeader>
             <CardTitle>Inventory Items</CardTitle>
             <CardDescription>ABC-XYZ classification</CardDescription>
           </CardHeader>
-          <CardContent>
-             {isLoadingInventory || !inventory ? (
-                <div className="space-y-4"><Skeleton className="h-[300px] w-full bg-card" /></div>
-             ) : (
-               <div className="overflow-x-auto">
-                 <table className="w-full text-sm text-left">
-                   <thead className="text-xs text-muted-foreground uppercase bg-background/50 border-b border-border">
-                     <tr>
-                       <th className="px-4 py-3 font-medium">Item</th>
-                       <th className="px-4 py-3 font-medium text-center">Class</th>
-                       <th className="px-4 py-3 font-medium text-right">Stock</th>
-                       <th className="px-4 py-3 font-medium text-right">EOQ</th>
-                       <th className="px-4 py-3 font-medium text-center">Status</th>
-                     </tr>
-                   </thead>
-                   <tbody>
-                     {inventory.map(item => (
-                       <tr key={item.id} className="border-b border-border hover:bg-muted/30">
-                         <td className="px-4 py-3">
-                           <div className="font-medium">{item.skuName}</div>
-                           <div className="text-xs text-muted-foreground">Lead time: {item.leadTimeDays}d</div>
-                         </td>
-                         <td className="px-4 py-3 text-center">
-                           <Badge variant="outline" className="font-mono bg-background border-border">
-                             {item.abcClass}{item.xyzClass}
-                           </Badge>
-                         </td>
-                         <td className="px-4 py-3 text-right font-mono">
-                           {item.currentStock.toLocaleString()}
-                         </td>
-                         <td className="px-4 py-3 text-right font-mono text-primary">
-                           {item.eoqQuantity.toLocaleString()}
-                         </td>
-                         <td className="px-4 py-3 text-center">
-                           <Badge variant="outline" className={
-                             item.riskLevel === 'critical' ? 'bg-destructive/10 text-destructive border-destructive/20' :
-                             item.riskLevel === 'overstock' ? 'bg-accent/10 text-accent border-accent/20' :
-                             item.riskLevel === 'low_stock' ? 'bg-primary/10 text-primary border-primary/20' :
-                             'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                           }>
-                             {item.riskLevel.toUpperCase().replace('_', ' ')}
-                           </Badge>
-                         </td>
-                       </tr>
-                     ))}
-                   </tbody>
-                 </table>
-               </div>
-             )}
+          <CardContent className="px-0 sm:px-6">
+            {isLoadingInventory || !inventory ? (
+              <div className="px-6 sm:px-0"><Skeleton className="h-[300px] w-full bg-card" /></div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left min-w-[420px]">
+                  <thead className="text-xs text-muted-foreground uppercase bg-background/50 border-b border-border">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Item</th>
+                      <th className="px-4 py-3 font-medium text-center">Class</th>
+                      <th className="px-4 py-3 font-medium text-right">Stock</th>
+                      <th className="px-4 py-3 font-medium text-right hidden sm:table-cell">EOQ</th>
+                      <th className="px-4 py-3 font-medium text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inventory.map(item => (
+                      <tr key={item.id} className="border-b border-border hover:bg-muted/30">
+                        <td className="px-4 py-3">
+                          <div className="font-medium truncate max-w-[130px] sm:max-w-[200px]">{item.skuName}</div>
+                          <div className="text-xs text-muted-foreground">Lead: {item.leadTimeDays}d</div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <Badge variant="outline" className="font-mono bg-background border-border text-xs">
+                            {item.abcClass}{item.xyzClass}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-xs sm:text-sm">
+                          {item.currentStock.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-primary text-xs sm:text-sm hidden sm:table-cell">
+                          {item.eoqQuantity.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <Badge variant="outline" className={`text-xs ${
+                            item.riskLevel === 'critical' ? 'bg-destructive/10 text-destructive border-destructive/20' :
+                            item.riskLevel === 'overstock' ? 'bg-accent/10 text-accent border-accent/20' :
+                            item.riskLevel === 'low_stock' ? 'bg-primary/10 text-primary border-primary/20' :
+                            'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                          }`}>
+                            {item.riskLevel.replace('_', ' ').toUpperCase()}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <Card className="bg-card border-card-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -168,27 +162,27 @@ export function Inventory() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-               {isLoadingAlerts || !alerts ? (
-                  <div className="space-y-4"><Skeleton className="h-64 w-full bg-card" /></div>
-               ) : (
-                  <div className="space-y-3">
-                    {alerts.map(alert => (
-                      <div key={alert.id} className="p-3 rounded-lg bg-background border border-border border-l-4" style={{
-                        borderLeftColor: alert.urgency === 'critical' ? 'hsl(var(--destructive))' : 
-                                        alert.urgency === 'high' ? 'hsl(var(--primary))' : 'hsl(var(--accent))'
-                      }}>
-                        <div className="flex justify-between items-start mb-1">
-                          <span className="font-semibold text-sm line-clamp-1 flex-1">{alert.skuName}</span>
-                          <span className="text-xs text-muted-foreground ml-2">{new Date(alert.estimatedStockoutDate).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}</span>
-                        </div>
-                        <div className="flex justify-between text-xs mt-2">
-                          <span className="text-muted-foreground">Stock: <span className="text-foreground font-mono">{alert.currentStock}</span></span>
-                          <span className="text-muted-foreground">Order: <span className="text-primary font-mono font-medium">{alert.eoqQuantity}</span></span>
-                        </div>
+              {isLoadingAlerts || !alerts ? (
+                <div className="space-y-4"><Skeleton className="h-64 w-full bg-card" /></div>
+              ) : (
+                <div className="space-y-3">
+                  {alerts.map(alert => (
+                    <div key={alert.id} className="p-3 rounded-lg bg-background border border-border border-l-4" style={{
+                      borderLeftColor: alert.urgency === 'critical' ? 'hsl(var(--destructive))' :
+                                      alert.urgency === 'high' ? 'hsl(var(--primary))' : 'hsl(var(--accent))'
+                    }}>
+                      <div className="flex justify-between items-start mb-1 gap-2">
+                        <span className="font-semibold text-sm line-clamp-1 flex-1 min-w-0">{alert.skuName}</span>
+                        <span className="text-xs text-muted-foreground shrink-0">{new Date(alert.estimatedStockoutDate).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}</span>
                       </div>
-                    ))}
-                  </div>
-               )}
+                      <div className="flex justify-between text-xs mt-2">
+                        <span className="text-muted-foreground">Stock: <span className="text-foreground font-mono">{alert.currentStock}</span></span>
+                        <span className="text-muted-foreground">Order: <span className="text-primary font-mono font-medium">{alert.eoqQuantity}</span></span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -209,7 +203,7 @@ export function Inventory() {
                     <Label className="text-xs text-muted-foreground">Ordering Cost</Label>
                     <Input className="h-8 text-sm bg-background" value={eoqInputs.ordering} onChange={e => setEoqInputs({...eoqInputs, ordering: e.target.value})} />
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1 col-span-2 sm:col-span-1">
                     <Label className="text-xs text-muted-foreground">Holding Cost</Label>
                     <Input className="h-8 text-sm bg-background" value={eoqInputs.holding} onChange={e => setEoqInputs({...eoqInputs, holding: e.target.value})} />
                   </div>
@@ -217,9 +211,8 @@ export function Inventory() {
                 <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-8 text-sm" onClick={handleEoqCalc} disabled={eoqMutation.isPending}>
                   {eoqMutation.isPending ? "Calculating..." : "Calculate Optimal Quantity"}
                 </Button>
-
                 {eoqResult && (
-                  <div className="mt-4 p-3 rounded bg-primary/10 border border-primary/20">
+                  <div className="mt-2 p-3 rounded bg-primary/10 border border-primary/20">
                     <div className="text-xs text-muted-foreground text-center">Recommended Order Quantity</div>
                     <div className="text-2xl font-bold text-primary text-center mt-1">{eoqResult.eoqQuantity} units</div>
                   </div>
