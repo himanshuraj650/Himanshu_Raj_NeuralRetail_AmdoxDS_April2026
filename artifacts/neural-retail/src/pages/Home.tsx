@@ -36,11 +36,11 @@ export function Home() {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-          <KpiCard title="Total Revenue" value={`$${(kpis.totalRevenue / 1000000).toFixed(2)}M`} change={kpis.revenueChange} />
-          <KpiCard title="Active SKUs" value={kpis.activeSkus.toLocaleString()} change={2.4} />
-          <KpiCard title="Avg MAPE" value={`${kpis.avgMape.toFixed(1)}%`} change={-1.2} inverse />
-          <KpiCard title="Churn Rate" value={`${(kpis.churnRate * 100).toFixed(1)}%`} change={kpis.churnRateChange * 100} inverse />
-          <KpiCard title="Stockout Rate" value={`${(kpis.stockoutRate * 100).toFixed(1)}%`} change={kpis.stockoutRateChange * 100} inverse />
+          <KpiCard title="Total Revenue" value={`$${((kpis.totalRevenue || 0) / 1000000).toFixed(2)}M`} change={kpis.revenueChange} />
+          <KpiCard title="Active SKUs" value={(kpis.activeSkus || 0).toLocaleString()} change={2.4} />
+          <KpiCard title="Avg MAPE" value={`${(kpis.avgMape || 0).toFixed(1)}%`} change={-1.2} inverse />
+          <KpiCard title="Churn Rate" value={`${((kpis.churnRate || 0) * 100).toFixed(1)}%`} change={(kpis.churnRateChange || 0) * 100} inverse />
+          <KpiCard title="Stockout Rate" value={`${((kpis.stockoutRate || 0) * 100).toFixed(1)}%`} change={(kpis.stockoutRateChange || 0) * 100} inverse />
         </div>
       )}
 
@@ -55,7 +55,7 @@ export function Home() {
               <Skeleton className="w-full h-full bg-card" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <AreaChart data={Array.isArray(trend) ? trend : []} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
@@ -92,7 +92,7 @@ export function Home() {
               </div>
             ) : (
               <div className="space-y-3">
-                {alerts.slice(0, 5).map(alert => (
+                {(Array.isArray(alerts) ? alerts : []).slice(0, 5).map(alert => (
                   <div key={alert.id} className="flex items-start gap-3 p-3 rounded-lg bg-background/50 border border-border">
                     {alert.severity === 'critical' ? (
                       <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
@@ -133,7 +133,7 @@ export function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {topSkus.map((sku) => (
+                  {(Array.isArray(topSkus) ? topSkus : []).map((sku) => (
                     <tr key={sku.skuId} className="border-b border-border hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 font-medium max-w-[160px] truncate">{sku.name}</td>
                       <td className="px-4 py-3 hidden sm:table-cell">

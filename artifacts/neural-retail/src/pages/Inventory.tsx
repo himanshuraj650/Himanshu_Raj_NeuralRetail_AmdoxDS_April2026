@@ -48,7 +48,7 @@ export function Inventory() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Value</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">${(scorecard.totalValue / 1000000).toFixed(2)}M</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">${((scorecard?.totalValue || 0) / 1000000).toFixed(2)}M</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-secondary/10 text-secondary shrink-0">
                   <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -61,9 +61,9 @@ export function Inventory() {
               <div className="w-full">
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground flex justify-between">
                   <span>Fill Rate</span>
-                  <span className="text-emerald-500">{(scorecard.fillRate * 100).toFixed(1)}%</span>
+                  <span className="text-emerald-500">{((scorecard?.fillRate || 0) * 100).toFixed(1)}%</span>
                 </p>
-                <Progress value={scorecard.fillRate * 100} className="h-2 mt-3 bg-muted" indicatorClassName="bg-emerald-500" />
+                <Progress value={(scorecard?.fillRate || 0) * 100} className="h-2 mt-3 bg-muted" indicatorClassName="bg-emerald-500" />
               </div>
             </CardContent>
           </Card>
@@ -72,7 +72,7 @@ export function Inventory() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Critical Stock</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{scorecard.criticalCount}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{scorecard?.criticalCount || 0}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-destructive/10 text-destructive shrink-0">
                   <PackageX className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -85,7 +85,7 @@ export function Inventory() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Overstock Risk</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-accent">{scorecard.overstockCount}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-accent">{scorecard?.overstockCount || 0}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-accent/10 text-accent shrink-0">
                   <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -118,7 +118,7 @@ export function Inventory() {
                     </tr>
                   </thead>
                   <tbody>
-                    {inventory.map(item => (
+                    {(Array.isArray(inventory) ? inventory : []).map(item => (
                       <tr key={item.id} className="border-b border-border hover:bg-muted/30">
                         <td className="px-4 py-3">
                           <div className="font-medium truncate max-w-[130px] sm:max-w-[200px]">{item.skuName}</div>
@@ -166,7 +166,7 @@ export function Inventory() {
                 <div className="space-y-4"><Skeleton className="h-64 w-full bg-card" /></div>
               ) : (
                 <div className="space-y-3">
-                  {alerts.map(alert => (
+                  {(Array.isArray(alerts) ? alerts : []).map(alert => (
                     <div key={alert.id} className="p-3 rounded-lg bg-background border border-border border-l-4" style={{
                       borderLeftColor: alert.urgency === 'critical' ? 'hsl(var(--destructive))' :
                                       alert.urgency === 'high' ? 'hsl(var(--primary))' : 'hsl(var(--accent))'

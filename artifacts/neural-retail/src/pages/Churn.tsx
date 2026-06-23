@@ -33,13 +33,13 @@ export function Churn() {
             <div className="flex items-center gap-2 shrink-0">
               <Cpu className="w-5 h-5 text-secondary" />
               <span className="font-semibold text-foreground">XGBoost Classifier</span>
-              <Badge variant="outline" className="ml-1 bg-emerald-500/10 text-emerald-500 border-emerald-500/20">{metrics.status}</Badge>
+              <Badge variant="outline" className="ml-1 bg-emerald-500/10 text-emerald-500 border-emerald-500/20">{metrics?.status || 'unknown'}</Badge>
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
-              <span><span className="font-medium text-foreground">AUC-ROC:</span> {metrics.aucRoc.toFixed(3)}</span>
-              <span><span className="font-medium text-foreground">Precision@20%:</span> {metrics.precisionAt20.toFixed(3)}</span>
-              <span className="hidden sm:inline"><span className="font-medium text-foreground">F1 Score:</span> {metrics.f1Score.toFixed(3)}</span>
-              <span><span className="font-medium text-foreground">Drift PSI:</span> <span className={metrics.driftPsi > 0.1 ? 'text-accent' : 'text-emerald-500'}>{metrics.driftPsi.toFixed(3)}</span></span>
+              <span><span className="font-medium text-foreground">AUC-ROC:</span> {(metrics?.aucRoc || 0).toFixed(3)}</span>
+              <span><span className="font-medium text-foreground">Precision@20%:</span> {(metrics?.precisionAt20 || 0).toFixed(3)}</span>
+              <span className="hidden sm:inline"><span className="font-medium text-foreground">F1 Score:</span> {(metrics?.f1Score || 0).toFixed(3)}</span>
+              <span><span className="font-medium text-foreground">Drift PSI:</span> <span className={(metrics?.driftPsi || 0) > 0.1 ? 'text-accent' : 'text-emerald-500'}>{(metrics?.driftPsi || 0).toFixed(3)}</span></span>
             </div>
           </div>
         </div>
@@ -62,8 +62,8 @@ export function Churn() {
                   <YAxis type="category" dataKey="segmentName" name="Segment" stroke="hsl(var(--muted-foreground))" width={90} fontSize={11} />
                   <ZAxis type="number" dataKey="avgProbability" range={[40, 350]} name="Avg Probability" />
                   <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }} />
-                  <Scatter name="Risk" data={heatmap}>
-                    {heatmap.map((entry, index) => {
+                  <Scatter name="Risk" data={Array.isArray(heatmap) ? heatmap : []}>
+                    {(Array.isArray(heatmap) ? heatmap : []).map((entry, index) => {
                       const opacity = Math.min(1, Math.max(0.2, entry.avgProbability));
                       return <Cell key={`cell-${index}`} fill={`rgba(232, 78, 27, ${opacity})`} />;
                     })}
@@ -85,7 +85,7 @@ export function Churn() {
               <div className="space-y-4"><Skeleton className="h-32 bg-card" /></div>
             ) : (
               <div className="space-y-3">
-                {actions.map(action => (
+                {(Array.isArray(actions) ? actions : []).map(action => (
                   <div key={action.id} className="p-3 rounded-lg bg-background border border-border">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <Badge variant="outline" className={`shrink-0 text-xs ${

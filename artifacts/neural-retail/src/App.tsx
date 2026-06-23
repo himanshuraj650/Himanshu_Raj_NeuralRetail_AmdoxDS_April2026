@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { setBaseUrl } from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
@@ -10,6 +11,10 @@ import { Customers } from "@/pages/Customers";
 import { Churn } from "@/pages/Churn";
 import { Inventory } from "@/pages/Inventory";
 import { Mlops } from "@/pages/Mlops";
+
+// Configure API base URL
+const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
+setBaseUrl(apiUrl);
 
 const queryClient = new QueryClient();
 

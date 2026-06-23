@@ -39,7 +39,7 @@ export function Customers() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Total Customers</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">{summary.totalCustomers.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">{(summary?.totalCustomers || 0).toLocaleString()}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-secondary/10 text-secondary shrink-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -52,7 +52,7 @@ export function Customers() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Average CLV</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">${summary.avgClv.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">${(summary?.avgClv || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-emerald-500/10 text-emerald-500 shrink-0">
                   <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -65,7 +65,7 @@ export function Customers() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Retention Rate</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">{(summary.retentionRate * 100).toFixed(1)}%</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">{((summary?.retentionRate || 0) * 100).toFixed(1)}%</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-blue-500/10 text-blue-500 shrink-0">
                   <HeartHandshake className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -78,7 +78,7 @@ export function Customers() {
               <div className="flex justify-between items-start">
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Critical Risk</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{summary.criticalRiskCount.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{(summary?.criticalRiskCount || 0).toLocaleString()}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-destructive/10 text-destructive shrink-0">
                   <AlertOctagon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -112,7 +112,7 @@ export function Customers() {
                   </tr>
                 </thead>
                 <tbody>
-                  {customers.map(cust => (
+                  {(Array.isArray(customers) ? customers : []).map(cust => (
                     <tr key={cust.id} className="border-b border-border hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => setSelectedCustomerId(cust.id)}>
                       <td className="px-4 py-3">
                         <div className="font-medium text-foreground truncate max-w-[140px] sm:max-w-none">{cust.name}</div>
@@ -147,7 +147,7 @@ export function Customers() {
 }
 
 function CustomerDrawer({ id, onClose }: { id: number | null, onClose: () => void }) {
-  const { data: customer, isLoading } = useGetCustomer(id ?? 0, { query: { enabled: !!id } });
+  const { data: customer, isLoading } = useGetCustomer(id ?? 0);
 
   return (
     <Sheet open={!!id} onOpenChange={(open) => !open && onClose()}>
@@ -181,7 +181,7 @@ function CustomerDrawer({ id, onClose }: { id: number | null, onClose: () => voi
                       <YAxis type="category" dataKey="feature" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} width={58} />
                       <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }} />
                       <Bar dataKey="shapValue" radius={[0, 4, 4, 0]}>
-                        {customer.shapFeatures.map((entry, index) => (
+                        {(Array.isArray(customer.shapFeatures) ? customer.shapFeatures : []).map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={entry.direction === 'positive' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'} />
                         ))}
                       </Bar>
@@ -200,7 +200,7 @@ function CustomerDrawer({ id, onClose }: { id: number | null, onClose: () => voi
               <div>
                 <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Purchase History</h3>
                 <div className="space-y-3">
-                  {customer.purchaseHistory.map((ph, idx) => (
+                  {(Array.isArray(customer.purchaseHistory) ? customer.purchaseHistory : []).map((ph, idx) => (
                     <div key={idx} className="flex justify-between items-center p-3 rounded bg-background border border-border">
                       <div>
                         <div className="font-medium text-sm">{ph.category}</div>
@@ -218,3 +218,4 @@ function CustomerDrawer({ id, onClose }: { id: number | null, onClose: () => voi
     </Sheet>
   );
 }
+

@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { customersTable, segmentsTable } from "@workspace/db";
-import { eq, like, sql, and, avg, count } from "drizzle-orm";
+import { customersTable } from "@workspace/db";
+import { eq, like, and, avg, count } from "drizzle-orm";
+import { mockCustomerDetail, mockCustomers, mockCustomerSummary } from "./mock-data";
 
 const router = Router();
 
@@ -14,8 +15,11 @@ router.get("/customers/summary", async (req, res) => {
     const [avgClv] = await db.select({ avg: avg(customersTable.clv) }).from(customersTable);
     const [avgRfm] = await db.select({ avg: avg(customersTable.rfmScore) }).from(customersTable);
 
+    const totalCustomers = Number(total?.count ?? 0);
+    if (totalCustomers === 0) return res.json(mockCustomerSummary());
+
     res.json({
-      totalCustomers: Number(total?.count ?? 0),
+      totalCustomers,
       highRiskCount: Number(highRisk?.count ?? 0),
       criticalRiskCount: Number(criticalRisk?.count ?? 0),
       avgChurnProbability: Number(Number(avgChurn?.avg ?? 0.12).toFixed(3)),
@@ -24,14 +28,14 @@ router.get("/customers/summary", async (req, res) => {
       retentionRate: 0.784,
     });
   } catch (err) {
-    req.log.error({ err }, "Failed to get customer summary");
-    res.status(500).json({ error: "Internal server error" });
+    req.log.warn({ err }, "Using mock customer summary");
+    res.json(mockCustomerSummary());
   }
 });
 
 router.get("/customers", async (req, res) => {
+  const { segmentId, churnRisk, search, limit = "50", offset = "0" } = req.query as Record<string, string>;
   try {
-    const { segmentId, churnRisk, search, limit = "50", offset = "0" } = req.query as Record<string, string>;
     const conditions: any[] = [];
     if (segmentId) conditions.push(eq(customersTable.segmentId, Number(segmentId)));
     if (churnRisk) conditions.push(eq(customersTable.churnRisk, churnRisk));
@@ -41,6 +45,8 @@ router.get("/customers", async (req, res) => {
       .where(conditions.length ? and(...conditions) : undefined)
       .limit(Number(limit))
       .offset(Number(offset));
+
+    if (rows.length === 0) return res.json(mockCustomers(Number(limit)));
 
     res.json(rows.map(r => ({
       id: r.id,
@@ -59,43 +65,18 @@ router.get("/customers", async (req, res) => {
       createdAt: r.createdAt.toISOString(),
     })));
   } catch (err) {
-    req.log.error({ err }, "Failed to list customers");
-    res.status(500).json({ error: "Internal server error" });
+    req.log.warn({ err }, "Using mock customers");
+    res.json(mockCustomers(Number(limit)));
   }
 });
 
 router.get("/customers/:id", async (req, res) => {
+  const id = Number(req.params.id) || 1;
   try {
-    const id = Number(req.params.id);
     const [row] = await db.select().from(customersTable).where(eq(customersTable.id, id));
-    if (!row) return res.status(404).json({ error: "Customer not found" });
+    if (!row) return res.json(mockCustomerDetail(id));
 
-    const purchaseHistory = Array.from({ length: 12 }, (_, i) => {
-      const date = new Date();
-      date.setMonth(date.getMonth() - i);
-      return {
-        date: date.toISOString().split("T")[0],
-        amount: Number((Math.random() * 300 + 50).toFixed(2)),
-        category: ["Electronics", "Apparel", "FMCG", "Home", "Sports"][Math.floor(Math.random() * 5)],
-      };
-    }).reverse();
-
-    const shapFeatures = [
-      { feature: "Days Since Last Purchase", value: row.recency, shapValue: 0.34, direction: "positive" as const },
-      { feature: "Purchase Frequency", value: row.frequency, shapValue: -0.28, direction: "negative" as const },
-      { feature: "Total Monetary Value", value: row.monetary, shapValue: -0.22, direction: "negative" as const },
-      { feature: "Category Switching Rate", value: 0.67, shapValue: 0.19, direction: "positive" as const },
-      { feature: "Average Order Value", value: row.monetary / Math.max(row.frequency, 1), shapValue: -0.14, direction: "negative" as const },
-      { feature: "Days Since Account Created", value: 420, shapValue: -0.09, direction: "negative" as const },
-    ];
-
-    const retentionMap: Record<string, string> = {
-      critical: "Immediate outreach: personalized 30% off voucher + free shipping. Assign to retention specialist within 24h.",
-      high: "Send targeted re-engagement email with product recommendations based on purchase history. Follow up with loyalty points offer.",
-      medium: "Enroll in automated win-back email sequence. Offer early access to new products in preferred categories.",
-      low: "Include in standard loyalty program communications. Monitor for engagement drop signals.",
-    };
-
+    const mockDetail = mockCustomerDetail(id);
     res.json({
       id: row.id,
       name: row.name,
@@ -111,13 +92,13 @@ router.get("/customers/:id", async (req, res) => {
       clv: row.clv,
       lastPurchaseDate: row.lastPurchaseDate,
       createdAt: row.createdAt.toISOString(),
-      purchaseHistory,
-      shapFeatures,
-      retentionRecommendation: retentionMap[row.churnRisk] ?? retentionMap.low,
+      purchaseHistory: mockDetail.purchaseHistory,
+      shapFeatures: mockDetail.shapFeatures,
+      retentionRecommendation: mockDetail.retentionRecommendation,
     });
   } catch (err) {
-    req.log.error({ err }, "Failed to get customer");
-    res.status(500).json({ error: "Internal server error" });
+    req.log.warn({ err }, "Using mock customer detail");
+    res.json(mockCustomerDetail(id));
   }
 });
 

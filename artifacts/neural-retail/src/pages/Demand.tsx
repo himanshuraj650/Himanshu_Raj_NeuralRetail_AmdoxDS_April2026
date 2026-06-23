@@ -28,7 +28,7 @@ export function Demand() {
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Average MAPE</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">{summary.avgMape.toFixed(1)}%</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">{(summary?.avgMape || 0).toFixed(1)}%</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-primary/10 text-primary shrink-0">
                   <Target className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -41,7 +41,7 @@ export function Demand() {
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Active Models</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2">{summary.totalSkus.toLocaleString()}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2">{(summary?.totalSkus || 0).toLocaleString()}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-secondary/10 text-secondary shrink-0">
                   <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -54,7 +54,7 @@ export function Demand() {
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">High Accuracy (&lt;10%)</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-emerald-500">{summary.skusBelow10pct}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-emerald-500">{summary?.skusBelow10pct || 0}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-emerald-500/10 text-emerald-500 shrink-0">
                   <LineChart className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -67,7 +67,7 @@ export function Demand() {
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">Needs Tuning (&gt;20%)</p>
-                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{summary.skusAbove20pct}</p>
+                  <p className="text-2xl sm:text-3xl font-bold mt-2 text-destructive">{summary?.skusAbove20pct || 0}</p>
                 </div>
                 <div className="p-2 sm:p-3 rounded-md bg-destructive/10 text-destructive shrink-0">
                   <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -89,7 +89,7 @@ export function Demand() {
               <Skeleton className="w-full h-full bg-card" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={forecasts.slice(0, 30)} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <ComposedChart data={(Array.isArray(forecasts) ? forecasts : []).slice(0, 30)} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                   <XAxis dataKey="forecastDate" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} width={40} />
@@ -123,7 +123,7 @@ export function Demand() {
                     </tr>
                   </thead>
                   <tbody>
-                    {accuracy.slice(0, 8).map(acc => (
+                    {(Array.isArray(accuracy) ? accuracy : []).slice(0, 8).map(acc => (
                       <tr key={acc.skuId} className="border-b border-border hover:bg-muted/30">
                         <td className="px-4 py-3">
                           <div className="font-medium truncate max-w-[160px]">{acc.skuName}</div>
